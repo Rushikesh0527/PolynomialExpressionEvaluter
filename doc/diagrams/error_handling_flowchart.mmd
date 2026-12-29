@@ -1,0 +1,67 @@
+flowchart TB
+  VH1["ValidationErrorHandler<br/>constructors (3)"]
+  CH1["ConversionErrorHandler<br/>constructors (3)"]
+  EV1["EvaluationErrorHandler<br/>constructors (3)"]
+  IO1["InputOutputErrorHandler<br/>constructors (3)"]
+  VH4["ValidationErrorHandler<br/>handleExpressionError(e)"]
+  VH5["ValidationErrorHandler<br/>handleVariableError(e)"]
+
+  EH3["ErrorHandler<br/>handleError(exception)"]
+  PE3["PolynomialException<br/>getErrorCode()"]
+  EH4["ErrorHandler<br/>getMessage(code)"]
+  EH7["ErrorHandler<br/>sendOutput(message)"]
+  OH["OutputHandler (io package)<br/>sendOutput(message)"]
+  EH6["ErrorHandler<br/>defaultMessage()"]
+  EH5["ErrorHandler<br/>lookup(code) - shared codes"]
+  EH1["ErrorHandler<br/>ErrorHandler()"]
+  EH2["ErrorHandler<br/>ErrorHandler(OutputHandler)"]
+  EH8["ErrorHandler<br/>outputOf(common) - static"]
+
+  VH6["ValidationErrorHandler<br/>lookup / defaultMessage"]
+  CH4["ConversionErrorHandler<br/>lookup / defaultMessage"]
+  EV4["EvaluationErrorHandler<br/>lookup / defaultMessage"]
+  IO4["InputOutputErrorHandler<br/>lookup"]
+
+  PE1["PolynomialException<br/>PolynomialException(code)"]
+  PE2["PolynomialException<br/>PolynomialException(code, cause)"]
+  PE4["PolynomialException<br/>toString()"]
+
+  VH4 --> EH3
+  VH5 --> EH3
+  EH3 -->|"reads code"| PE3
+  EH3 --> EH4
+  EH3 --> EH7
+  EH7 --> OH
+  EH4 -->|"code is null"| EH6
+  EH4 -->|"code given"| EH5
+  EH1 -->|"this(new OutputHandler())"| EH2
+
+  EH4 -.->|"runs child version"| VH6
+  EH4 -.->|"runs child version"| CH4
+  EH4 -.->|"runs child version"| EV4
+  EH4 -.->|"runs child version"| IO4
+  EH6 -.->|"child override"| VH6
+  VH6 -->|"unknown code: super.lookup"| EH5
+  CH4 -->|"super.lookup"| EH5
+  EV4 -->|"super.lookup"| EH5
+  IO4 -->|"super.lookup"| EH5
+
+  VH1 -->|"outputOf(common)"| EH8
+  CH1 -->|"outputOf(common)"| EH8
+  EV1 -->|"outputOf(common)"| EH8
+  IO1 -->|"outputOf(common)"| EH8
+  VH1 -->|"super(...)"| EH2
+  CH1 -->|"super(...)"| EH2
+  EV1 -->|"super(...)"| EH2
+  IO1 -->|"super(...)"| EH2
+  VH1 -->|"super()"| EH1
+  PE2 -->|"cause + code"| PE1
+
+  classDef ex fill:#fde8e8,stroke:#c0392b,color:#222
+  classDef base fill:#e8f0fe,stroke:#1f3a6e,color:#222
+  classDef child fill:#e9f7ef,stroke:#1e8449,color:#222
+  classDef ext fill:#fff4d6,stroke:#b9770e,color:#222
+  class PE1,PE2,PE3,PE4 ex
+  class EH1,EH2,EH3,EH4,EH5,EH6,EH7,EH8 base
+  class VH1,VH4,VH5,VH6,CH1,CH4,EV1,EV4,IO1,IO4 child
+  class OH ext
